@@ -23,4 +23,4 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end('Not found');
   }
-}).listen(port, host, () => console.log(`Wife Rescue:http://localhost:${port}/`));
+}).listen(port, host, () => console.log(`Wife Rescue: http://localhost:${port}/`));

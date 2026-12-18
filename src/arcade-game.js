@@ -4,8 +4,8 @@
  *
  * A top-down arena, one character that fires by itself, 67 octopuses to defeat, 0 HP loses. Arena, effects and HUD are
  * characters: a 128 x 48 grid (a cell is 1:2, so the picture is exactly 4:3) drawn on one canvas through a glyph atlas.
- * Under them sits the background picture. The player and the enemies are hand-made character drawings (sprites data, see
- * scripts/make-arcade-sprites.mjs), rasterized once per canvas size and drawn as images between the arena and the effects,
+ * Under them sits the background picture. The player and the enemies are hand-made character drawings (sprites data, made
+ * by make-arcade-sprites.mjs), rasterized once per canvas size and drawn as images between the arena and the effects,
  * so that the player can rotate towards its target and spin during the nova.
  *
  * The game starts and stops with its window, keyboard and pointer listeners exist only while it is open, and
@@ -23,7 +23,7 @@ export function mountArcade(root, BG2, { sprites: SPRITES, debug = false }) {
   const fl = (rate) => (calm ? 1 : Math.floor(G.time * rate) % 2); // a blink: steady "on" when motion is reduced
   const COLS = 128, ROWS = 48, N = COLS * ROWS;
   const WU = 128, HU = 96;                       // world units: 1 unit = one column; a row = 2 units (cells are 1:2)
-  const FIELD = { x0: 7, x1: 121, y0: 14, y1: 86 }; // where a wizard's feet may stand
+  const FIELD = { x0: 7, x1: 121, y0: 14, y1: 86 }; // where the player may move
   const GOAL = 67, MAXHP = 100;
   const BRUTE_FROM = 34;          // kills: the tougher octopus only appears in the second half of the 67
   const BRUTE_EVERY = 3;          // from then on, one standard octopus in three is a tougher one
@@ -281,7 +281,7 @@ export function mountArcade(root, BG2, { sprites: SPRITES, debug = false }) {
   // ---------- update ----------
   const BOT = { good: { every: .1, noise: .15, novaAt: 4, novaR: 22, p: 1 }, ok: { every: .25, noise: .7, novaAt: 5, novaR: 18, p: .9 }, weak: { every: .45, noise: 1.3, novaAt: 6, novaR: 16, p: .4 }, still: { every: 9, noise: 0, novaAt: 4, novaR: 22, p: 1 }, random: { every: .7, noise: 9, novaAt: 99, novaR: 1, p: 0 } };
   let botT = 0, botAng = null;
-  function botInput(dt) { // test-only players. Movement and nova only: the wizard aims and fires by itself
+  function botInput(dt) { // test-only players. Movement and nova only: the ship aims and fires by itself
     const m = BOT[G.botMode || 'good']; botT -= dt;
     const k = input.keys;
     if (botT <= 0) {
@@ -513,8 +513,8 @@ export function mountArcade(root, BG2, { sprites: SPRITES, debug = false }) {
     if (G.state === 'menu') {
       dim(2); panel(9, 30, 80);
       big(11, 'WIFE RESCUE', 8, 3);
-      textC(18, 'A CHAOTIC ARENA. ONE WIZARD. SIXTY-SEVEN ENEMIES.', 4);
-      const rows = [['MOVE', phone ? 'DRAG ON THE LEFT SIDE OF THE SCREEN' : 'W A S D  OR  ARROW KEYS'], ['FIRE', 'AUTOMATIC - AIMED AT THE NEAREST / MOST DANGEROUS ENEMY'], ['NOVA', phone ? 'NOVA BUTTON  (7 S COOLDOWN) - CLEARS A CROWD' : 'SPACE  OR  RIGHT CLICK  (7 S COOLDOWN) - CLEARS A CROWD'], ['GOAL', 'DEFEAT 67 ENEMIES'], ['LOSE', 'IF YOUR HEALTH REACHES ZERO']];
+      textC(18, 'ONE SHIP. 67 OCTOPUSES. RESCUE HER.', 4);
+      const rows = [['MOVE', phone ? 'DRAG ON THE LEFT SIDE OF THE SCREEN' : 'W A S D  OR  ARROW KEYS'], ['FIRE', 'AUTOMATIC - AIMED AT THE NEAREST / MOST DANGEROUS ENEMY'], ['NOVA', phone ? 'NOVA BUTTON  (7 S COOLDOWN) - CLEARS A CROWD' : 'SPACE  OR  RIGHT CLICK  (7 S COOLDOWN) - CLEARS A CROWD'], ['GOAL', 'DEFEAT 67 OCTOPUSES AND RESCUE HER'], ['LOSE', 'IF YOUR HEALTH REACHES ZERO']];
       rows.forEach(([a, b], k) => { text(21 + k, 32, a, 8); text(21 + k, 40, b, 4); });
       textC(29, fl(2) ? '>> ' + (phone ? 'TAP' : 'PRESS ENTER OR CLICK') + ' TO START <<' : '   ' + (phone ? 'TAP' : 'PRESS ENTER OR CLICK') + ' TO START   ', 9);
       textC(31, phone ? '(+) heals a little' : '(+) heals a little   -   P pauses   -   R restarts', 3);
@@ -523,12 +523,13 @@ export function mountArcade(root, BG2, { sprites: SPRITES, debug = false }) {
       dim(2); panel(10, 28, 66);
       if (G.state === 'won') {
         big(13, 'VICTORY', 9, 4);
-        textC(21, '67 / 67 ENEMIES DEFEATED', 8);
+        textC(21, 'YOU RESCUED HER. 67 / 67 OCTOPUSES DEFEATED', 8);
         const tm = Math.round(G.result.time); textC(23, 'TIME ' + String(Math.floor(tm / 60)).padStart(2, '0') + ':' + String(tm % 60).padStart(2, '0') + '    HEALTH LEFT ' + Math.round(G.result.hp) + '/' + MAXHP, 4);
       } else {
         big(13, 'DEFEAT', 6, 3);
-        textC(21, 'THE MOB GOT YOU AFTER ' + G.result.kills + ' / 67 KILLS', 8);
-        textC(23, 'ACCURACY ' + (stats.shots ? Math.round(stats.hits / stats.shots * 100) : 0) + '%', 4);
+        textC(21, 'SHE IS STILL WAITING TO BE RESCUED', 8);
+        textC(23, 'THE OCTOPUSES STOPPED YOUR SHIP AFTER ' + G.result.kills + ' / 67', 4);
+        textC(25, 'ACCURACY ' + (stats.shots ? Math.round(stats.hits / stats.shots * 100) : 0) + '%', 4);
       }
       textC(30, fl(2) ? '>> ' + (phone ? 'TAP' : 'PRESS ENTER OR CLICK') + ' TO PLAY AGAIN <<' : '   ' + (phone ? 'TAP' : 'PRESS ENTER OR CLICK') + ' TO PLAY AGAIN   ', 9);
     }

@@ -1,7 +1,8 @@
 # Wife Rescue
 
-A small top-down arena game drawn in ASCII characters on a `<canvas>`. You fire by yourself at the closest or most
-dangerous enemy; you move, dodge and use the nova. Defeat **67 octopuses** before your health reaches zero.
+A small top-down arena game drawn in ASCII characters on a `<canvas>`. You fly a ship that fires by itself at the
+closest or most dangerous enemy; you move, dodge and use the nova. Defeat **67 octopuses** to rescue her before your
+health reaches zero.
 
 ## Play
 

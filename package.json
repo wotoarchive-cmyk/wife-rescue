@@ -2,7 +2,7 @@
   "name": "wife-rescue",
   "version": "1.0.0",
   "private": true,
-  "description": "A small arena game drawn in ASCII characters on a canvas.",
+  "description": "Wife Rescue: one ship, 67 octopuses. A small arena game drawn in ASCII characters on a canvas.",
   "type": "module",
   "engines": { "node": ">=18" },
   "scripts": {
