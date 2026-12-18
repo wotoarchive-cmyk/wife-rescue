@@ -1,0 +1,66 @@
+:root {
+  --ground: #1b2027;
+  --ink: #e9e6e0;
+  --soft: #c9cdd2;
+  --muted: #9aa3ad;
+  --accent: #d8a657;
+  --line: #53606c;
+  --mono: "IBM Plex Mono", Consolas, Menlo, monospace;
+}
+
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: var(--ground); color: var(--ink); font-family: var(--mono); }
+.intro { max-width: 34rem; padding: 24px; text-align: center; }
+.intro h1 { font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; }
+.intro p { line-height: 1.6; color: var(--soft); }
+.arcade-play { min-height: 44px; padding: 0 24px; font: 1rem var(--mono); color: var(--accent); background: transparent; border: 1px solid var(--accent); cursor: pointer; }
+
+.arcade-playing { overflow: hidden; }
+.arcade-dialog {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #000; color: var(--ink); overflow: hidden; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.arcade-dialog:not([open]) { display: none; }
+.arcade-dialog[open] { display: flex; align-items: center; justify-content: center; }
+.arcade-dialog::backdrop { background: #000; }
+.arcade-stage { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; touch-action: none; }
+.arcade-canvas { display: block; }
+.arcade-dialog.is-loading .arcade-stage,
+.arcade-dialog.is-error .arcade-stage,
+.arcade-dialog.is-portrait.is-phone .arcade-stage { visibility: hidden; }
+
+.arcade-close {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 40;
+  min-height: 44px; padding: 0 16px; font: 0.8125rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--soft); background: rgb(13 17 23 / 0.72); border: 1px solid var(--line); cursor: pointer;
+}
+.arcade-close:hover { color: var(--accent); border-color: var(--accent); }
+.arcade-dialog.is-phone .arcade-close { top: 6px; right: max(6px, env(safe-area-inset-right)); min-height: 36px; padding: 0 10px; }
+
+.arcade-note { display: none; position: absolute; margin: 0; padding: 0 24px; text-align: center; font-size: 0.875rem; letter-spacing: 0.08em; color: var(--soft); }
+.arcade-dialog.is-loading .arcade-loading,
+.arcade-dialog.is-error .arcade-error { display: block; }
+
+.arcade-rotate {
+  display: none; position: absolute; inset: 0; z-index: 30; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 24px; text-align: center; background: var(--ground); color: var(--ink);
+}
+.arcade-rotate p { margin: 0; font-size: 1.25rem; }
+.arcade-rotate i { display: block; width: 64px; height: 40px; border: 2px solid var(--accent); border-radius: 6px; animation: arcade-rotate 2.4s ease-in-out infinite; }
+@keyframes arcade-rotate { 0%, 35% { transform: rotate(90deg); } 65%, 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .arcade-rotate i { animation: none; } }
+.arcade-dialog.is-phone.is-portrait .arcade-rotate { display: flex; }
+
+/* Touch controls: a drag stick that appears under the finger on the left, and the NOVA button on the right. */
+.arcade-nova, .arcade-stick { display: none; }
+.arcade-dialog.is-phone .arcade-nova {
+  display: block; position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 10;
+  width: 76px; height: 76px; padding: 0; border-radius: 50%; border: 2px solid var(--accent); background: rgb(13 17 23 / 0.72);
+  color: var(--accent); font: 600 13px var(--mono); letter-spacing: 0.08em; touch-action: none;
+}
+.arcade-dialog.is-phone .arcade-nova[disabled] { opacity: 0.5; color: var(--muted); border-color: var(--line); }
+.arcade-dialog.is-portrait .arcade-nova { display: none; }
+.arcade-stick {
+  position: absolute; z-index: 10; width: 96px; height: 96px; margin: -48px 0 0 -48px; border: 2px solid rgb(216 166 87 / 0.55);
+  border-radius: 50%; background: rgb(13 17 23 / 0.35); pointer-events: none;
+}
+.arcade-knob { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgb(216 166 87 / 0.75); }
