@@ -2,12 +2,13 @@
   "name": "wife-rescue",
   "version": "1.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Wife Rescue: one ship, 67 octopuses. A small arena game drawn in ASCII characters on a canvas.",
   "type": "module",
   "engines": { "node": ">=18" },
   "scripts": {
     "start": "node serve.mjs",
-    "test": "node --test test/game.test.mjs",
+    "test": "node --test test/game.test.mjs test/shell.test.mjs",
     "sprites": "node tools/make-arcade-sprites.mjs"
   }
 }

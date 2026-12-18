@@ -22,7 +22,10 @@
         aria-label="Wife Rescue arena. Move with W A S D or the arrow keys, or drag on the left of the screen on a phone. Your ship fires by itself. Space, the right mouse button or the Nova button clears a crowd. Defeat 67 octopuses to rescue her before your health runs out."></canvas>
     </div>
     <p class="arcade-note arcade-loading" role="status">Loading the game…</p>
-    <p class="arcade-note arcade-error" role="alert">The game could not be loaded.</p>
+    <div class="arcade-failure">
+      <p id="arcade-failure-text" role="alert">The game couldn't start. Try again or close this window.</p>
+      <button type="button" class="arcade-retry" data-arcade-retry aria-describedby="arcade-failure-text">Retry</button>
+    </div>
     <div class="arcade-rotate" role="alert">
       <i aria-hidden="true"></i>
       <p>Rotate your phone to landscape</p>

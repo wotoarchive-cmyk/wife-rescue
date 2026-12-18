@@ -48,14 +48,22 @@ the player keeps facing its target and glows while the nova is out.
 ```
 index.html, style.css    the page and the game window
 src/main.js              loading, background picture, phone detection
+src/arcade-shell.js      the game window: open, close, error panel and Retry
 src/arcade-game.js       the whole game: rules, input, drawing
 src/sprites.json         the player and octopus drawings (characters and colours)
 tools/                   turns drawings (PNG + text) into sprites.json
-test/                    rule tests, run with: npm test
+test/                    rule and failure-handling tests, run with: npm test
 ```
 
 `src/arcade-game.js` has no imports and can be embedded anywhere: `mountArcade(rootElement, backgroundImageOrCanvas,
-{ sprites, debug })` returns `{ start, stop }`. The root element needs the `data-arcade-*` children shown in `index.html`.
+{ sprites, debug, onError })` returns `{ start, stop }`. If the game breaks while running, it stops itself and passes
+the exception to `onError`. The root element needs the `data-arcade-*` children shown in `index.html`.
+
+## If the game cannot start
+
+A failed download, unreadable drawings or an exception (at start-up or later) stops the game and shows a message with
+**Retry** and **Close**; the technical detail is in the browser console. A browser that keeps a failed module download
+may need the page to be reloaded.
 
 ## Background picture
 
@@ -82,4 +90,8 @@ uses IBM Plex Mono if it is installed, otherwise Consolas, Menlo or the default 
 
 ## Licence
 
-No licence has been chosen yet, so all rights are reserved. See [CREDITS.md](CREDITS.md).
+**The MIT licence covers the source code only.** See [LICENSE](LICENSE).
+
+The artwork is **not** under MIT: the illustrations, character drawings, sprites, ASCII art and the data representing
+their image, including `src/sprites.json`, are © 2026 WOTO, all rights reserved. See
+[ASSETS-LICENSE.md](ASSETS-LICENSE.md). Credits are in [CREDITS.md](CREDITS.md).

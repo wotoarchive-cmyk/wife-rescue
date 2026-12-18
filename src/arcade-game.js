@@ -14,7 +14,7 @@
  *
  * The file is kept untyped on purpose (// @ts-nocheck): it grew from a demo and retyping it would risk changing it.
  */
-export function mountArcade(root, BG2, { sprites: SPRITES, debug = false }) {
+export function mountArcade(root, BG2, { sprites: SPRITES, debug = false, onError = (error) => console.error(error) }) {
   const q = (sel) => root.querySelector(sel);
   const cv = q('[data-arcade-canvas]'), stage = q('[data-arcade-stage]'), stickEl = q('[data-arcade-stick]'), knobEl = q('[data-arcade-knob]'), novaBtn = q('[data-arcade-nova]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -600,8 +600,16 @@ export function mountArcade(root, BG2, { sprites: SPRITES, debug = false }) {
   function applyStick(dx, dy) { const k = input.keys, m = Math.hypot(dx, dy), th = 12; for (const key of ['a', 'd', 'w', 's']) k.delete(key); if (m < th) return; if (dx > th * .7) k.add('d'); if (dx < -th * .7) k.add('a'); if (dy > th * .7) k.add('s'); if (dy < -th * .7) k.add('w'); }
   let stick = null, novaTxt = '', ctl = null, raf = 0, last = 0;
   function updateTouchUi() { const txt = G.state === 'playing' && P.nova > 0 ? String(Math.ceil(P.nova)) : 'NOVA'; if (txt !== novaTxt) { novaTxt = txt; novaBtn.textContent = txt; novaBtn.disabled = txt !== 'NOVA'; } }
+  // ---------- failures: an exception in the loop or in a listener stops the game and is handed to the page ----------
+  function halt() {
+    cancelAnimationFrame(raf); raf = 0;
+    if (ctl) ctl.abort(); ctl = null;
+    input.keys.clear(); input.down = input.rdown = false; stick = null; stickEl.style.display = 'none';
+  }
+  function crash(error) { halt(); onError(error); }
+  const guard = (fn) => (e) => { try { fn(e); } catch (error) { crash(error); } };
   function attach(signal) {
-    const on = (target, type, fn, opt) => target.addEventListener(type, fn, { signal, ...(opt || {}) });
+    const on = (target, type, fn, opt) => target.addEventListener(type, guard(fn), { signal, ...(opt || {}) });
     on(window, 'keydown', (e) => {
       const k = e.key.toLowerCase();
       const onButton = document.activeElement instanceof HTMLButtonElement; // the close button keeps Enter and Space for itself
@@ -640,16 +648,18 @@ export function mountArcade(root, BG2, { sprites: SPRITES, debug = false }) {
     on(novaBtn, 'pointerdown', (e) => { e.preventDefault(); if (!tapAction()) castNova(); });
     on(window, 'resize', layout);
     on(document, 'fullscreenchange', layout);
-    on(window, 'orientationchange', () => setTimeout(layout, 150));
+    on(window, 'orientationchange', () => setTimeout(() => { if (!signal.aborted) guard(layout)(); }, 150));
     on(reduce, 'change', () => { calm = reduce.matches; });
   }
 
   // ---------- loop ----------
   function frame(now) {
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (G.state !== 'menu' && G.state !== 'paused') { for (let k = 0; k < G.scale; k++) update(dt); } else G.time += dt;
-    if (phone && root.classList.contains('is-portrait') && G.state === 'playing' && !G.bot) G.state = 'paused';
-    G.frame++; compose(); render(); if (phone) updateTouchUi();
+    try {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (G.state !== 'menu' && G.state !== 'paused') { for (let k = 0; k < G.scale; k++) update(dt); } else G.time += dt;
+      if (phone && root.classList.contains('is-portrait') && G.state === 'playing' && !G.bot) G.state = 'paused';
+      G.frame++; compose(); render(); if (phone) updateTouchUi();
+    } catch (error) { crash(error); return; }
     raf = requestAnimationFrame(frame);
   }
 
@@ -676,9 +686,7 @@ export function mountArcade(root, BG2, { sprites: SPRITES, debug = false }) {
     },
     /** Called when the dialog closes: the loop and every listener stop, fullscreen and the orientation lock are released. */
     stop() {
-      cancelAnimationFrame(raf); raf = 0;
-      if (ctl) ctl.abort(); ctl = null;
-      input.keys.clear(); input.down = input.rdown = false; stick = null;
+      halt();
       G.state = 'menu';
       unlockLandscape();
     },

@@ -1,4 +1,5 @@
-/** Opens the game window and loads the game the first time the button is pressed. */
+/** Loads the game the first time the button is pressed. The window itself (and its error panel) is arcade-shell.js. */
+import { arcadeShell, checkSprites } from './arcade-shell.js';
 
 // The picture under the arena. Empty: a neutral one is generated from the letters "woto". To use your own, set a path
 // such as 'assets/background.webp' (same origin only; the arena is 122:80, about 3:2).
@@ -27,47 +28,26 @@ const loadImage = (src) => new Promise((resolve, reject) => {
 const dialog = document.querySelector('[data-arcade]');
 const opener = document.querySelector('[data-arcade-open]');
 const closer = dialog.querySelector('[data-arcade-close]');
+const retry = dialog.querySelector('[data-arcade-retry]');
 
-let game = null;
-async function load() {
+async function load(onError) {
   const [{ mountArcade }, sprites, background] = await Promise.all([
     import('./arcade-game.js'),
     fetch(new URL('./sprites.json', import.meta.url)).then((response) => {
       if (!response.ok) throw new Error(`sprites: ${response.status}`);
       return response.json();
-    }),
+    }).then(checkSprites),
     BACKGROUND ? loadImage(BACKGROUND) : generatedBackground(),
   ]);
   // ?debug exposes test hooks as window.__arcade (invulnerability, spawning, simulated games).
-  return mountArcade(dialog, background, { sprites, debug: location.search.includes('debug') });
+  return mountArcade(dialog, background, { sprites, debug: location.search.includes('debug'), onError });
 }
 
 // A small touch device plays in landscape with touch controls. ?phone=1 makes a computer behave like one.
 const isPhone = () =>
   (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600) || /[?&]phone=1/.test(location.search);
 
-opener.addEventListener('click', async () => {
-  dialog.classList.remove('is-error');
-  dialog.classList.add('is-loading');
-  document.documentElement.classList.add('arcade-playing');
-  dialog.showModal();
-  try {
-    game ??= load();
-    const instance = await game;
-    if (!dialog.open) return; // closed while loading
-    dialog.classList.remove('is-loading'); // before start(): a hidden canvas cannot take focus
-    instance.start({ phone: isPhone() });
-    if (instance.debug) window.__arcade = instance.debug;
-  } catch (error) {
-    console.error(error);
-    game = null;
-    dialog.classList.remove('is-loading');
-    dialog.classList.add('is-error');
-  }
-});
-
-closer.addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => {
-  document.documentElement.classList.remove('arcade-playing');
-  game?.then((instance) => instance.stop()).catch(() => {});
+arcadeShell({
+  dialog, opener, closer, retry, load, isPhone,
+  onStart: (game) => { if (game.debug) window.__arcade = game.debug; },
 });
