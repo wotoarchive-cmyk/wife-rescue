@@ -12,7 +12,13 @@
   <main class="intro">
     <h1>Wife Rescue</h1>
     <p>One ship, 67 octopuses. A top-down arena drawn in characters: rescue her before your health runs out.</p>
-    <button type="button" class="arcade-play" data-arcade-open aria-haspopup="dialog">Play the game</button>
+    <button type="button" class="arcade-play" data-arcade-open aria-haspopup="dialog" hidden>Play the game</button>
+    <!-- Stays only if src/main.js never ran; the script hides it and shows the button. -->
+    <div class="arcade-fallback" data-arcade-fallback>
+      <p><strong>The game didn't start.</strong></p>
+      <p>Opened this file straight from disk? Browsers block the game that way. In the project folder run <code>node serve.mjs</code> (it needs <a href="https://nodejs.org/">Node.js</a>), then open <a href="http://localhost:8080/">http://localhost:8080/</a>.</p>
+      <p>Otherwise check that JavaScript is on and reload the page.</p>
+    </div>
   </main>
 
   <dialog class="arcade-dialog" data-arcade aria-label="Wife Rescue, a playable ASCII game">

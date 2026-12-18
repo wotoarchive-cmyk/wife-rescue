@@ -51,3 +51,7 @@ arcadeShell({
   dialog, opener, closer, retry, load, isPhone,
   onStart: (game) => { if (game.debug) window.__arcade = game.debug; },
 });
+
+// Reached only when the script arrived and the window is wired: only now can the button do something.
+opener.hidden = false;
+document.querySelector('[data-arcade-fallback]').hidden = true;

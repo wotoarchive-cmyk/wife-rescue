@@ -65,6 +65,9 @@ A failed download, unreadable drawings or an exception (at start-up or later) st
 **Retry** and **Close**; the technical detail is in the browser console. A browser that keeps a failed module download
 may need the page to be reloaded.
 
+If the page's own script never runs (opened straight from disk, not delivered, JavaScript off), there is no dead
+button: after a few seconds the page explains how to start the local server.
+
 ## Background picture
 
 The default background is generated. To use your own, set `BACKGROUND` in `src/main.js`.
